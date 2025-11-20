@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuietLuxe — Curated USA Women's Fashion</title>
+  <meta name="description" content="Curated picks for USA women's clothing (18-40). Easy to update: add products in the products array." />
+  <style>
+    :root{
+      --maxw:1100px;
+      --bg:#fffaf9;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#1e3a8a;      /* deep navy */
+      --accent-2:#ff6b6b;    /* coral */
+      --radius:12px;
+      --gap:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg, #fffaf9 0%, #fff 60%);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{max-width:var(--maxw); margin:20px auto; padding:0 16px;}
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px}
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{
+      width:52px; height:52px; border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:18px;
+      box-shadow:0 6px 18px rgba(30,58,138,0.12);
+    }
+    h1{font-size:20px; margin:0}
+    header p{color:var(--muted); font-size:13px; margin:0}
+    .controls{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px}
+    .controls input, .controls select{
+      padding:10px 12px; border-radius:10px; border:1px solid #e7e9ef; background:#fff; min-width:160px;
+      box-shadow:0 1px 0 rgba(15,23,42,0.02);
+    }
+    .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--gap);}
+    .card{background:var(--card); border-radius:14px; padding:12px; box-shadow:0 10px 30px rgba(2,6,23,0.04); display:flex; flex-direction:column; height:100%}
+    .card img{width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:10px; background:#f3f4f6}
+    .title{font-weight:600; margin-top:10px; font-size:15px; min-height:40px}
+    .meta{color:var(--muted); font-size:12px; margin:6px 0}
+    .badge{display:inline-block; padding:6px 8px; border-radius:999px; font-size:11px; background:linear-gradient(90deg,#fff6f6,#ffecec); color:var(--accent-2); margin-left:6px; font-weight:600}
+    .tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+    .tag{background:#f6f7fb; padding:6px 8px; border-radius:999px; font-size:11px; color:#2b2f42}
+    .bottom{margin-top:auto; display:flex; gap:8px; align-items:center; justify-content:space-between}
+    .btn{padding:9px 12px; border-radius:999px; background:var(--accent); color:#fff; text-decoration:none; font-size:13px; text-align:center; display:inline-block}
+    .btn-ghost{padding:8px 12px; border-radius:999px; border:1px solid #e6e9f2; background:#fff; color:var(--accent); text-decoration:none; font-size:13px}
+    .hero{
+      display:flex; gap:18px; align-items:center; padding:18px; border-radius:14px; background:linear-gradient(90deg,#fff,#fffaf9);
+      box-shadow:0 8px 30px rgba(30,58,138,0.04); margin-bottom:18px;
+    }
+    .hero-left{flex:1}
+    .hero-right{width:200px; text-align:right}
+    .hero h2{margin:0 0 6px 0; font-size:18px}
+    .hero p{margin:0; color:var(--muted); font-size:13px}
+    footer{color:var(--muted); font-size:12px; text-align:center; margin-top:22px; padding-bottom:36px}
+
+    /* small helpers */
+    .row{display:flex; gap:8px; align-items:center}
+    @media (max-width:560px){
+      .hero {flex-direction:column; align-items:flex-start}
+      .hero-right{text-align:left; width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">QL</div>
+        <div>
+          <h1>QuietLuxe</h1>
+          <p>Curated USA women's fashion (18–40). Add products in the code — no prices shown.</p>
+        </div>
+      </div>
+      <div style="text-align:right;color:var(--muted);font-size:13px">Static • GitHub / Netlify</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-left">
+        <h2>Style that fits — handpicked for you</h2>
+        <p>Seasonal edits, daily outfits, and trend-worthy picks. Click a card to buy from the brand (affiliate link).</p>
+      </div>
+      <div class="hero-right">
+        <a class="btn" href="#grid" style="display:inline-block;margin-bottom:8px">Browse Picks</a>
+        <br>
+        <a class="btn-ghost" href="https://www.pinterest.com/" target="_blank" rel="noopener">Follow on Pinterest</a>
+      </div>
+    </section>
+
+    <section class="controls">
+      <input id="search" placeholder="Search — e.g., dress, black, floral, summer..." />
+      <select id="category"><option value="">All categories</option></select>
+      <select id="sort">
+        <option value="latest">Newest</option>
+        <option value="az">A → Z</option>
+      </select>
+    </section>
+
+    <main class="grid" id="grid" aria-live="polite"></main>
+
+    <footer>Made with simple HTML + JS • Edit products in <code>index.html</code></footer>
+  </div>
+
+  <script>
+    /* ====== EDIT ONLY THE PRODUCTS ARRAY ======
+       Fields used:
+       - id (number unique)
+       - title (string)
+       - category (string)
+       - tags (array of strings)
+       - image (url string)
+       - url (affiliate link)
+       - badge (optional short string)
+       - createdAt (ISO date string) for sorting
+       NOTE: Do NOT add price fields — site intentionally hides prices.
+    */
+    const products = [
+      {
+        id: 1,
+        title: "Floral Wrap Midi Dress",
+        category: "Dresses",
+        tags: ["summer", "floral", "casual"],
+        image: "https://via.placeholder.com/800x1066?text=Floral+Wrap+Dress",
+        url: "https://www.example-affiliate.com/product/1",
+        badge: "New",
+        createdAt: "2025-11-20"
+      },
+      {
+        id: 2,
+        title: "Everyday Oversized Blazer",
+        category: "Outerwear",
+        tags: ["workwear", "oversized", "chic"],
+        image: "https://via.placeholder.com/800x1066?text=Oversized+Blazer",
+        url: "https://www.example-affiliate.com/product/2",
+        badge: "Editor Pick",
+        createdAt: "2025-11-14"
+      },
+      {
+        id: 3,
+        title: "High-Waist Straight Jeans",
+        category: "Bottoms",
+        tags: ["denim", "everyday"],
+        image: "https://via.placeholder.com/800x1066?text=High+Waist+Jeans",
+        url: "https://www.example-affiliate.com/product/3",
+        badge: "",
+        createdAt: "2025-10-22"
+      },
+      {
+        id: 4,
+        title: "Ribbed Seamless Tank — 3-Pack",
+        category: "Tops",
+        tags: ["basics", "layering"],
+        image: "https://via.placeholder.com/800x1066?text=Ribbed+Tank",
+        url: "https://www.example-affiliate.com/product/4",
+        badge: "Best Seller",
+        createdAt: "2025-11-05"
+      }
+    ];
+    /* ====== STOP EDIT ====== */
+
+    // --- DOM hooks
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+    const category = document.getElementById('category');
+    const sort = document.getElementById('sort');
+
+    // populate categories
+    function populateCategories(){
+      const cats = [...new Set(products.map(p=>p.category).filter(Boolean))].sort();
+      cats.forEach(c => {
+        const o = document.createElement('option');
+        o.value = c; o.textContent = c;
+        category.appendChild(o);
+      });
+    }
+
+    // render cards
+    function render(list){
+      grid.innerHTML = '';
+      if(!list.length){
+        grid.innerHTML = '<p style="padding:12px;color:var(--muted)">No items found.</p>';
+        return;
+      }
+      list.forEach(p => {
+        const el = document.createElement('article');
+        el.className = 'card';
+        el.innerHTML = `
+          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}">
+          <div class="title">${escapeHtml(p.title)}</div>
+          <div class="meta">${escapeHtml(p.category)} ${p.badge ? '<span class="badge">' + escapeHtml(p.badge) + '</span>' : ''}</div>
+          <div class="tags">${(p.tags||[]).map(t=>'<span class="tag">'+escapeHtml(t)+'</span>').join('')}</div>
+          <div class="bottom">
+            <a class="btn" href="${escapeAttr(p.url)}" target="_blank" rel="nofollow noopener noreferrer">View / Buy</a>
+            <a class="btn-ghost" href="${escapeAttr(p.url)}" target="_blank" rel="nofollow noopener noreferrer">Open</a>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    // filters & sort
+    function apply(){
+      let list = [...products];
+      const q = search.value.trim().toLowerCase();
+      if(q) list = list.filter(p => p.title.toLowerCase().includes(q) || (p.tags||[]).some(t=>t.toLowerCase().includes(q)) || (p.category||'').toLowerCase().includes(q));
+      if(category.value) list = list.filter(p => p.category === category.value);
+      if(sort.value === 'az') list.sort((a,b) => a.title.localeCompare(b.title));
+      else list.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+      render(list);
+    }
+
+    // helpers to avoid XSS
+    function escapeHtml(s){ return String(s || '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function escapeAttr(s){ return encodeURI(String(s || '')); }
+
+    // events
+    search.addEventListener('input', apply);
+    category.addEventListener('change', apply);
+    sort.addEventListener('change', apply);
+
+    // init
+    populateCategories();
+    apply();
+  </script>
+</body>
+</html>
