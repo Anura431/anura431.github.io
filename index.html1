@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>QuietLuxe — Catalog</title>
+<meta name="description" content="QuietLuxe — curated picks. Click product to view details and add to cart. No prices shown." />
+<style>
+  :root{
+    --maxw:1100px;
+    --bg:#fffaf9;
+    --card:#fff;
+    --muted:#6b7280;
+    --accent:#0f172a;   /* deep navy */
+    --accent2:#ff6b6b;  /* coral */
+    --glass: rgba(255,255,255,0.7);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#fffaf9,#fff);color:#0f172a;-webkit-font-smoothing:antialiased}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#fff;border-bottom:1px solid #f1f1f3;position:sticky;top:0;z-index:50}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+  h1{font-size:16px;margin:0}
+  .sub{font-size:12px;color:var(--muted)}
+  .controls{max-width:var(--maxw);margin:12px auto;padding:0 16px;display:flex;gap:10px;align-items:center}
+  .search{flex:1;padding:10px;border-radius:10px;border:1px solid #e8e8ee;background:#fff}
+  .filter-btn{padding:8px 12px;border-radius:10px;border:1px solid #eee;background:#fff;font-weight:600;color:var(--accent)}
+  .grid{max-width:var(--maxw);margin:8px auto;padding:8px 16px 120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .card{background:var(--card);border-radius:12px;padding:10px;box-shadow:0 8px 20px rgba(2,6,23,0.04);cursor:pointer;display:flex;flex-direction:column;transition:transform .12s}
+  .card:hover{transform:translateY(-4px)}
+  .thumb{width:100%;height:300px;border-radius:10px;object-fit:cover;background:#eee}
+  .title{font-weight:700;margin-top:10px;font-size:15px;min-height:44px}
+  .meta{color:var(--muted);font-size:13px;margin-top:6px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .tag{background:#f0f3fb;padding:6px 8px;border-radius:999px;font-size:12px;color:#223}
+  footer{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* DETAIL OVERLAY */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
+  .panel{width:100%;max-width:980px;background:#fff;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:460px 1fr;gap:0;box-shadow:0 30px 80px rgba(2,6,23,0.4);position:relative}
+  .left{background:#fafafa;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .main-img{width:100%;height:420px;object-fit:cover;border-radius:8px;background:#eee}
+  .thumb-row{display:flex;gap:8px;overflow:auto;width:100%}
+  .thumb-row img{width:74px;height:74px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}
+  .thumb-row img.active{border-color:var(--accent)}
+  .right{padding:18px;display:flex;flex-direction:column;gap:12px}
+  .right h2{margin:0;font-size:20px}
+  .desc{color:var(--muted);font-size:14px}
+  .specs{display:flex;gap:12px;flex-wrap:wrap}
+  .spec{background:#fff6f6;border-left:3px solid var(--accent2);padding:8px 10px;border-radius:8px;font-size:13px}
+  .sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .size{border:1px solid #e7e7ee;padding:6px 10px;border-radius:8px;font-size:13px}
+  .cta{display:flex;gap:10px;margin-top:12px}
+  .btn{padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+  .btn-ghost{padding:10px 14px;border-radius:10px;border:1px solid #e6e6ee;background:#fff;color:var(--accent);text-decoration:none}
+  .close{position:absolute;right:18px;top:14px;background:#fff;border-radius:999px;padding:6px 8px;cursor:pointer;border:1px solid #eee}
+
+  /* CART / PROFILE MODALS (reused overlay) */
+  .sidepanel{position:fixed;right:12px;bottom:80px;width:360px;max-height:70vh;background:#fff;border-radius:12px;box-shadow:0 18px 46px rgba(2,6,23,0.2);overflow:auto;padding:12px;z-index:9999;display:none}
+  .cart-item{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px dashed #f0f0f0}
+  .cart-item img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+  .qty{display:flex;gap:6px;align-items:center}
+  .icon-btn{background:#fff;border:1px solid #eee;padding:6px;border-radius:8px;cursor:pointer}
+
+  /* BOTTOM NAV */
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:linear-gradient(180deg,#fff,#fffaf9);display:flex;justify-content:space-around;align-items:center;border-top:1px solid #eee;z-index:10000}
+  .nav-btn{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#444;text-decoration:none}
+  .nav-icon{width:22px;height:22px;margin-bottom:4px;display:block;filter:grayscale(0.1)}
+  .badge{background:var(--accent2);color:#fff;padding:3px 7px;border-radius:999px;font-size:11px;margin-left:6px}
+
+  /* categories modal */
+  .cat-modal{position:fixed;left:12px;right:12px;top:60px;background:#fff;border-radius:12px;padding:12px;z-index:10001;box-shadow:0 18px 46px rgba(2,6,23,0.2);display:none}
+
+  @media(max-width:980px){
+    .panel{grid-template-columns:1fr;max-height:92vh;overflow:auto}
+    .main-img{height:320px}
+    .sidepanel{right:8px;left:8px;width:auto;bottom:78px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">QL</div>
+    <div>
+      <h1>QuietLuxe</h1>
+      <div class="sub">Curated USA women's clothing — click for details</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <a href="https://pin.it/7ba0mCunh" target="_blank" rel="noopener" style="text-decoration:none;color:var(--accent);font-weight:700">Pinterest</a>
+    <a href="https://www.instagram.com/quiet.luxe_?igsh=Nnd6M3AxNmM1dTJq" target="_blank" rel="noopener" style="text-decoration:none;color:var(--accent);font-weight:700">Instagram</a>
+  </div>
+</header>
+
+<div class="controls">
+  <input id="search" class="search" placeholder="Search — dress, blazer, jeans..." />
+  <button id="openCats" class="filter-btn">Categories</button>
+</div>
+
+<!-- CATEGORIES MODAL -->
+<div id="catModal" class="cat-modal" aria-hidden="true">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong>Categories</strong>
+    <button id="closeCats" class="icon-btn">Close</button>
+  </div>
+  <div id="catList" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+</div>
+
+<!-- PRODUCT GRID -->
+<div class="grid" id="grid"></div>
+
+<!-- FOOTER -->
+<footer style="padding-bottom:90px">QuietLuxe — Click a product to view details and open affiliate link. No prices shown.</footer>
+
+<!-- DETAIL OVERLAY -->
+<div id="overlay" class="overlay" role="dialog" aria-modal="true">
+  <div class="panel" id="panel">
+    <button class="close" id="closeBtn" title="Close">✕</button>
+    <div class="left">
+      <img id="mainImg" class="main-img" src="" alt="">
+      <div class="thumb-row" id="thumbRow"></div>
+    </div>
+    <div class="right">
+      <h2 id="dTitle">Product title</h2>
+      <div class="desc" id="dDesc">Short description about the product — material, fit, use-case.</div>
+
+      <div style="margin-top:6px"><strong>Category</strong> <span id="dCat" style="color:var(--muted);margin-left:8px"></span></div>
+
+      <div style="margin-top:8px"><strong>Tags</strong><div class="tags" id="dTags"></div></div>
+
+      <div style="margin-top:8px"><strong>Sizes</strong><div class="sizes" id="dSizes"></div></div>
+
+      <div style="margin-top:8px" id="dSpecs" class="specs"></div>
+
+      <div class="cta" style="margin-top:12px">
+        <a id="buyBtn" class="btn" href="#" target="_blank" rel="nofollow noopener noreferrer">View on Seller</a>
+        <button id="addToCartBtn" class="btn-ghost">Add to Cart</button>
+        <a id="openImgBtn" class="btn-ghost" href="#" target="_blank" rel="noopener">Open image</a>
+      </div>
+
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">Tip: Use brand images and affiliate link in product <code>url</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CART side panel -->
+<div id="cartPanel" class="sidepanel" aria-hidden="true">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong>Your Cart</strong>
+    <div>
+      <button id="clearCart" class="icon-btn" title="Clear cart">Clear</button>
+      <button id="closeCart" class="icon-btn">Close</button>
+    </div>
+  </div>
+  <div id="cartItems"></div>
+  <div style="padding:10px;display:flex;gap:8px;justify-content:space-between;align-items:center">
+    <div style="color:var(--muted)">Total items: <span id="cartCount">0</span></div>
+    <div>
+      <button id="checkoutBtn" class="btn">Checkout (Open Sellers)</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE side panel -->
+<div id="profilePanel" class="sidepanel" aria-hidden="true" style="right:auto;left:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong>Profile</strong>
+    <button id="closeProfile" class="icon-btn">Close</button>
+  </div>
+  <div style="padding:8px">
+    <label style="font-size:13px;color:var(--muted)">Name</label>
+    <input id="profileName" style="width:100%;padding:8px;border-radius:8px;border:1px solid #eee;margin-top:6px" />
+    <label style="font-size:13px;color:var(--muted);margin-top:10px;display:block">Email</label>
+    <input id="profileEmail" style="width:100%;padding:8px;border-radius:8px;border:1px solid #eee;margin-top:6px" />
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button id="saveProfile" class="btn">Save</button>
+      <button id="logout" class="btn-ghost">Clear</button>
+    </div>
+    <div id="profileMsg" style="margin-top:10px;color:var(--muted);font-size:13px"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
+  <a id="navHome" class="nav-btn" href="#" title="Home">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11.5 12 4l9 7.5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Home
+  </a>
+
+  <a id="navCategories" class="nav-btn" href="#" title="Categories">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="8" height="8" rx="1" stroke-width="1.6"/><rect x="13" y="3" width="8" height="8" rx="1" stroke-width="1.6"/><rect x="3" y="13" width="8" height="8" rx="1" stroke-width="1.6"/><rect x="13" y="13" width="8" height="8" rx="1" stroke-width="1.6"/></svg>
+    Categories
+  </a>
+
+  <a id="navCart" class="nav-btn" href="#" title="Cart">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6h15l-1.5 9h-12z" stroke-width="1.6"/></svg>
+    <span style="display:flex;align-items:center">Cart <span id="navCartBadge" class="badge" style="display:none;margin-left:6px">0</span></span>
+  </a>
+
+  <a id="navProfile" class="nav-btn" href="#" title="Profile">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3" stroke-width="1.6"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke-width="1.6"/></svg>
+    Profile
+  </a>
+</nav>
+
+<script>
+/* ============================
+  EDIT ONLY products array below.
+  Each product:
+  {
+    id: 1,
+    title: "Floral Wrap Dress — Brand",
+    category: "Dresses",
+    tags: ["summer","floral"],
+    images: ["img1.jpg","img2.jpg"],
+    description: "Short product description.",
+    sizes: ["XS","S","M","L"],
+    specs: ["Material: 100% cotton", "Care: Hand wash"],
+    url: "https://affiliate-link" // REQUIRED
+  }
+============================ */
+const products = [
+  {
+    id: 1,
+    title: "Floral Wrap Midi Dress — QuietLuxe Edit",
+    category: "Dresses",
+    tags: ["summer","floral","date-night"],
+    images: [
+      "https://images.unsplash.com/photo-1520975914168-1b6b5b7f8be1?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1503342452485-86f7d7bf1b8e?q=80&w=1200&auto=format&fit=crop"
+    ],
+    description: "Lightweight wrap dress with a flattering V-neck and tie waist. Perfect for summer outings and date nights.",
+    sizes: ["XS","S","M","L"],
+    specs:["Material: Viscose blend","Care: Hand wash cold"],
+    url: "https://www.example-affiliate.com/product/1"
+  },
+  {
+    id: 2,
+    title: "Everyday Oversized Blazer",
+    category: "Outerwear",
+    tags: ["workwear","oversized","chic"],
+    images: [
+      "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1200&auto=format&fit=crop"
+    ],
+    description: "Structured oversized blazer with soft shoulder pads. Pairs easily with jeans or trousers.",
+    sizes: ["S","M","L"],
+    specs:["Material: Polyester blend","Lining: 100% polyester"],
+    url: "https://www.example-affiliate.com/product/2"
+  }
+];
+/* ===========================
+  END products array
+=========================== */
+
+/* ---------- Utilities ---------- */
+function escape(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function el(id){return document.getElementById(id)}
+
+/* ---------- Render grid ---------- */
+const grid = el('grid');
+function makeCard(p){
+  const a = document.createElement('a');
+  a.className = 'card';
+  a.href = '#';
+  a.dataset.id = p.id;
+  a.innerHTML = `
+    <img class="thumb" src="${escape(p.images && p.images[0])}" loading="lazy" alt="${escape(p.title)}">
+    <div class="title">${escape(p.title)}</div>
+    <div class="meta">${escape(p.category)}</div>
+    <div class="tags">${(p.tags||[]).map(t=>`<span class="tag">${escape(t)}</span>`).join('')}</div>
+  `;
+  a.addEventListener('click', (e)=>{
+    e.preventDefault();
+    openDetail(p.id);
+  });
+  return a;
+}
+function renderGrid(list){
+  grid.innerHTML = '';
+  list.forEach(p => grid.appendChild(makeCard(p)));
+}
+renderGrid(products);
+
+/* ---------- Search ---------- */
+el('search').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  if(!q){ renderGrid(products); return; }
+  const filtered = products.filter(p=>{
+    return p.title.toLowerCase().includes(q) || (p.tags||[]).some(t=>t.toLowerCase().includes(q)) || (p.category||'').toLowerCase().includes(q);
+  });
+  renderGrid(filtered);
+});
+
+/* ---------- Categories ---------- */
+const catModal = el('catModal');
+const catList = el('catList');
+el('openCats').addEventListener('click', ()=>{ populateCats(); catModal.style.display='block'; });
+el('closeCats').addEventListener('click', ()=>{ catModal.style.display='none'; });
+function populateCats(){
+  catList.innerHTML='';
+  const cats = [...new Set(products.map(p=>p.category).filter(Boolean))].sort();
+  const allBtn = document.createElement('button'); allBtn.className='filter-btn'; allBtn.textContent='All'; allBtn.onclick=()=>{ renderGrid(products); catModal.style.display='none'; };
+  catList.appendChild(allBtn);
+  cats.forEach(c=>{
+    const b = document.createElement('button');
+    b.className = 'filter-btn';
+    b.textContent = c;
+    b.onclick = ()=>{ renderGrid(products.filter(p=>p.category===c)); catModal.style.display='none'; };
+    catList.appendChild(b);
+  });
+}
+
+/* ---------- Detail panel ---------- */
+const overlay = el('overlay'), mainImg=el('mainImg'), thumbRow=el('thumbRow'), dTitle=el('dTitle'), dDesc=el('dDesc'), dCat=el('dCat'), dTags=el('dTags'), dSizes=el('dSizes'), dSpecs=el('dSpecs'), buyBtn=el('buyBtn'), addToCartBtn=el('addToCartBtn'), openImgBtn=el('openImgBtn'), closeBtn=el('closeBtn');
+
+function openDetail(id){
+  const product = products.find(p=>p.id==id); if(!product) return;
+  mainImg.src = product.images && product.images[0] || '';
+  mainImg.alt = product.title || '';
+  thumbRow.innerHTML='';
+  (product.images||[]).forEach((src,idx)=>{
+    const img = document.createElement('img'); img.src=src; if(idx===0) img.classList.add('active');
+    img.addEventListener('click', ()=>{ mainImg.src=src; Array.from(thumbRow.children).forEach(c=>c.classList.remove('active')); img.classList.add('active'); });
+    thumbRow.appendChild(img);
+  });
+  dTitle.textContent = product.title || '';
+  dDesc.textContent = product.description || '';
+  dCat.textContent = product.category || '';
+  dTags.innerHTML = (product.tags||[]).map(t=>`<span class="tag">${escape(t)}</span>`).join('');
+  dSizes.innerHTML = (product.sizes||[]).map(s=>`<div class="size">${escape(s)}</div>`).join('');
+  dSpecs.innerHTML = (product.specs||[]).map(s=>`<div class="spec">${escape(s)}</div>`).join('');
+  buyBtn.href = product.url || '#';
+  openImgBtn.href = product.images && product.images[0] || '#';
+  // store current product id on addToCart btn
+  addToCartBtn.dataset.id = product.id;
+  overlay.style.display='flex'; document.body.style.overflow='hidden';
+}
+closeBtn.addEventListener('click', closeDetail);
+overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeDetail(); });
+function closeDetail(){ overlay.style.display='none'; document.body.style.overflow=''; }
+
+/* ---------- CART (localStorage) ---------- */
+const cartPanel = el('cartPanel'), cartItemsEl = el('cartItems'), navCartBadge=el('navCartBadge'), navCart=el('navCart'), cartCountEl=el('cartCount'), checkoutBtn=el('checkoutBtn'), clearCartBtn=el('clearCart'), closeCartBtn=el('closeCart');
+
+function getCart(){ try{ return JSON.parse(localStorage.getItem('ql_cart')||'[]') }catch(e){ return [] } }
+function saveCart(c){ localStorage.setItem('ql_cart', JSON.stringify(c)); updateCartUI(); }
+function addToCart(id){
+  const prod = products.find(p=>p.id==id); if(!prod) return;
+  const c = getCart();
+  const found = c.find(it=>it.id==id);
+  if(found) found.qty++;
+  else c.push({ id: prod.id, title: prod.title, image: prod.images && prod.images[0] || '', url: prod.url, qty: 1 });
+  saveCart(c);
+  toast('Added to cart');
+}
+addToCartBtn.addEventListener('click', ()=>{ const id = Number(addToCartBtn.dataset.id); addToCart(id); });
+
+function updateCartUI(){
+  const c = getCart();
+  const total = c.reduce((s,i)=>s+i.qty,0);
+  if(total>0){ navCartBadge.style.display='inline-block'; navCartBadge.textContent = total; cartCountEl.textContent = total; } else { navCartBadge.style.display='none'; cartCountEl.textContent = 0; }
+  renderCartItems();
+}
+
+function renderCartItems(){
+  const c = getCart();
+  cartItemsEl.innerHTML = '';
+  if(!c.length){ cartItemsEl.innerHTML = '<div style="color:var(--muted);padding:8px">Cart is empty.</div>'; return; }
+  c.forEach(item=>{
+    const d = document.createElement('div'); d.className='cart-item';
+    d.innerHTML = `
+      <img src="${escape(item.image)}">
+      <div style="flex:1">
+        <div style="font-weight:700">${escape(item.title)}</div>
+        <div style="color:var(--muted);font-size:13px">Qty: <span class="qty-num">${item.qty}</span></div>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button class="icon-btn dec">-</button>
+          <button class="icon-btn inc">+</button>
+          <button class="icon-btn remove">Remove</button>
+          <a class="btn-ghost" href="${escape(item.url)}" target="_blank" rel="nofollow noopener noreferrer">Buy</a>
+        </div>
+      </div>
+    `;
+    // events
+    d.querySelector('.inc').addEventListener('click', ()=>{ changeQty(item.id, 1) });
+    d.querySelector('.dec').addEventListener('click', ()=>{ changeQty(item.id, -1) });
+    d.querySelector('.remove').addEventListener('click', ()=>{ removeFromCart(item.id) });
+    cartItemsEl.appendChild(d);
+  });
+}
+
+function changeQty(id, delta){
+  const c = getCart(); const it = c.find(x=>x.id==id); if(!it) return;
+  it.qty = Math.max(1, it.qty + delta); saveCart(c);
+}
+function removeFromCart(id){
+  let c = getCart(); c = c.filter(x=>x.id!=id); saveCart(c); toast('Removed from cart');
+}
+clearCartBtn.addEventListener('click', ()=>{ if(confirm('Clear cart?')){ localStorage.removeItem('ql_cart'); updateCartUI(); } });
+
+checkoutBtn.addEventListener('click', ()=>{
+  // Open each seller link in new tab (user will complete purchases). Keep simple.
+  const c = getCart(); if(!c.length){ alert('Cart is empty'); return; }
+  c.forEach(item=>{ if(item.url) window.open(item.url, '_blank', 'noopener'); });
+});
+
+/* ---------- NAV events ---------- */
+el('navHome').addEventListener('click', (e)=>{ e.preventDefault(); renderGrid(products); window.scrollTo({top:0,behavior:'smooth'}); });
+el('navCategories').addEventListener('click', (e)=>{ e.preventDefault(); populateCats(); catModal.style.display='block'; });
+el('navCart').addEventListener('click', (e)=>{ e.preventDefault(); cartPanel.style.display='block'; updateCartUI(); });
+el('navProfile').addEventListener('click', (e)=>{ e.preventDefault(); openProfile(); });
+
+el('closeCart').addEventListener('click', ()=>{ cartPanel.style.display='none'; });
+el('closeProfile').addEventListener('click', ()=>{ profilePanelClose(); });
+
+/* ---------- PROFILE ---------- */
+const profilePanel = el('profilePanel'), profileName = el('profileName'), profileEmail = el('profileEmail'), saveProfileBtn = el('saveProfile'), profileMsg = el('profileMsg'), logoutBtn = el('logout');
+
+function loadProfile(){
+  try{
+    const p = JSON.parse(localStorage.getItem('ql_profile')||'{}');
+    profileName.value = p.name || '';
+    profileEmail.value = p.email || '';
+    profileMsg.textContent = p.name ? `Signed in as ${p.name}` : 'Not signed in';
+  }catch(e){ profileMsg.textContent='Not signed in'; }
+}
+function openProfile(){ profilePanel.style.display='block'; loadProfile(); }
+function profilePanelClose(){ profilePanel.style.display='none'; }
+
+saveProfileBtn.addEventListener('click', ()=>{
+  const obj = { name: profileName.value.trim(), email: profileEmail.value.trim() };
+  localStorage.setItem('ql_profile', JSON.stringify(obj));
+  profileMsg.textContent = obj.name ? `Saved: ${obj.name}` : 'Saved';
+  setTimeout(()=>profilePanelClose(),800);
+});
+logoutBtn.addEventListener('click', ()=>{ localStorage.removeItem('ql_profile'); profileName.value=''; profileEmail.value=''; profileMsg.textContent='Cleared'; });
+
+/* ---------- small UI helpers ---------- */
+function toast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.position='fixed'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.bottom='84px';
+  t.style.background='rgba(0,0,0,0.8)'; t.style.color='#fff'; t.style.padding='8px 12px'; t.style.borderRadius='8px'; t.style.zIndex=20000;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),400); },1200);
+}
+
+/* ---------- init ---------- */
+updateCartUI();
+loadProfile();
+renderGrid(products);
+
+/* optional: keyboard close overlay on ESC */
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closeDetail(); cartPanel.style.display='none'; profilePanel.style.display='none'; catModal.style.display='none'; }});
+</script>
+</body>
+</html>
